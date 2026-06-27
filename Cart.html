@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CARtografia Cidada - Mapeamento Participativo</title>
+<style>
+  :root {
+    --verde: #1a6b3a;
+    --verde-escuro: #0f4423;
+    --verde-claro: #e8f5ee;
+    --verde-mid: #2d9b5a;
+    --amarelo: #f5a623;
+    --azul: #1a4a8b;
+    --azul-claro: #e8f0fb;
+    --cinza: #f4f6f8;
+    --cinza-medio: #8a9bb0;
+    --texto: #1c2b3a;
+    --borda: #d1dde9;
+    --branco: #ffffff;
+    --alerta: #e84040;
+    --alerta-claro: #fdeaea;
+    --pendente: #f5a623;
+    --pendente-claro: #fff8ec;
+    --ok: #1a6b3a;
+    --ok-claro: #e8f5ee;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; color: var(--texto); background: #f0f4f8; font-size: 15px; transition: background-color 0.3s; }
+  a { color: inherit; text-decoration: none; }
+
+  /* NAV */
+  nav {
+    background: var(--verde-escuro);
+    padding: 0 32px;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 56px; position: sticky; top: 0; z-index: 100;
+    border-bottom: 3px solid var(--verde-mid);
+  }
+  .nav-logo { display: flex; align-items: center; gap: 10px; color: white; font-weight: 700; font-size: 17px; }
+  .nav-logo span.badge { background: var(--verde-mid); color: white; font-size: 10px; padding: 2px 7px; border-radius: 20px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+  .nav-links { display: flex; gap: 24px; }
+  .nav-links a { color: rgba(255,255,255,0.8); font-size: 13px; font-weight: 500; transition: all .2s; padding-bottom: 4px; border-bottom: 2px solid transparent; cursor: pointer; }
+  .nav-links a:hover { color: white; }
+  .nav-links a.active { color: #7de8a0; font-weight: 700; border-bottom-color: #7de8a0; }
+  
+  .btn-simular { background: var(--verde-mid); color: white; padding: 7px 16px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; }
+
+  /* CONTROLE DE PAGINAS */
+  .secao-pagina { display: none; animation: fadeIn 0.4s ease-in-out; }
+  .secao-pagina.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* HERO */
+  .hero { background: linear-gradient(135deg, var(--verde-escuro) 0%, #1a5c30 60%, #1a4a8b 100%); padding: 60px 32px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: end; max-width: 1200px; margin: 0 auto; }
+  .hero-text { padding-bottom: 60px; }
+  .hero-tag { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.9); font-size: 11px; font-weight: 600; padding: 5px 12px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.2); text-transform: uppercase; letter-spacing: .8px; margin-bottom: 20px; }
+  .hero h1 { color: white; font-size: 38px; font-weight: 800; line-height: 1.15; margin-bottom: 16px; }
+  .hero h1 em { color: #7de8a0; font-style: normal; }
+  .hero-sub { color: rgba(255,255,255,0.75); font-size: 16px; line-height: 1.6; margin-bottom: 28px; max-width: 480px; }
+  .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn-primary { background: var(--verde-mid); color: white; padding: 12px 24px; border-radius: 8px; font-weight: 700; font-size: 14px; cursor: pointer; border: none; transition: background .2s; }
+  .btn-primary:hover { background: #25b560; }
+  .btn-secondary { background: transparent; color: white; padding: 12px 24px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; border: 2px solid rgba(255,255,255,0.3); transition: border-color .2s; }
+  .btn-secondary:hover { border-color: white; }
+  .btn-ghost { background: rgba(255,255,255,0.1); color: white; padding: 12px 20px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1px solid rgba(255,255,255,0.2); }
+
+  /* HERO MOCKUP */
+  .hero-mockup { position: relative; }
+  .mockup-window { background: white; border-radius: 12px 12px 0 0; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.4); }
+  .mockup-bar { background: #e8edf2; padding: 10px 14px; display: flex; align-items: center; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot.r { background: #ff5f57; } .dot.y { background: #febc2e; } .dot.g { background: #28c840; }
+  .mockup-url { background: white; flex: 1; margin-left: 8px; padding: 4px 10px; border-radius: 5px; font-size: 11px; color: var(--cinza-medio); }
+  .mockup-content { padding: 16px; }
+  .mockup-map { background: linear-gradient(135deg, #c8e6c9 0%, #a5d6a7 30%, #81c784 50%, #66bb6a 70%, #4caf50 90%); height: 160px; border-radius: 8px; position: relative; overflow: hidden; border: 1px solid var(--borda); }
+  .map-overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cpath d='M10 20 L30 15 L50 25 L70 18 L90 22' stroke='%23fff' stroke-width='1.5' fill='none' opacity='0.4'/%3E%3Cpath d='M5 50 L20 45 L40 55 L60 42 L80 50 L95 45' stroke='%23fff' stroke-width='1' fill='none' opacity='0.3'/%3E%3Cpolygon points='15,60 35,50 55,65 40,80 20,75' fill='%23fff' opacity='0.15'/%3E%3Cpolygon points='60,40 80,35 90,55 70,60' fill='%232e7d32' opacity='0.3'/%3E%3C/svg%3E") repeat; }
+  .map-pin { position: absolute; background: var(--alerta); color: white; font-size: 9px; font-weight: 700; padding: 3px 7px; border-radius: 12px; }
+  .map-pin.p1 { top: 20px; left: 30px; } .map-pin.p2 { top: 50px; right: 25px; background: var(--azul); } .map-pin.p3 { bottom: 30px; left: 50px; background: var(--verde); }
+  .map-legend { position: absolute; bottom: 8px; right: 8px; background: rgba(255,255,255,0.9); border-radius: 5px; padding: 5px 8px; font-size: 9px; }
+  .legend-item { display: flex; align-items: center; gap: 4px; margin: 1px 0; }
+  .dot-legend { display: inline-block; width: 10px; height: 10px; border-radius: 50%; }
+  .mockup-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-top: 10px; }
+  .mstat { background: var(--cinza); border-radius: 6px; padding: 8px 10px; text-align: center; }
+  .mstat .val { font-size: 18px; font-weight: 800; color: var(--verde); }
+  .mstat .lab { font-size: 9px; color: var(--cinza-medio); margin-top: 1px; text-transform: uppercase; letter-spacing: .3px; }
+  .mockup-alert { background: var(--pendente-claro); border: 1px solid var(--pendente); border-radius: 6px; padding: 7px 10px; display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 11px; color: #7a5000; }
+
+  /* WRAPPER E ABAS INTERNAS */
+  .wrapper { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+  .tabs-container { background: white; border-radius: 12px; border: 1px solid var(--borda); overflow: hidden; transition: background-color 0.3s; }
+  .tab-buttons { display: flex; background: var(--cinza); border-bottom: 1px solid var(--borda); }
+  .tab-btn { flex: 1; background: none; border: none; padding: 16px; font-weight: 700; font-size: 14px; cursor: pointer; color: var(--cinza-medio); border-bottom: 3px solid transparent; transition: all 0.2s; }
+  .tab-btn:hover { color: var(--texto); background: #e8edf2; }
+  .tab-btn.active { color: var(--verde-mid); border-bottom-color: var(--verde-mid); background: white; }
+  .tab-content { padding: 32px; display: none; }
+  .tab-content.active { display: block; }
+  .tab-content h4 { font-size: 20px; color: var(--texto); margin-bottom: 12px; }
+  .tab-content p { color: var(--cinza-medio); margin-bottom: 24px; line-height: 1.6; }
+  .btn-action { background: var(--azul); color: white; padding: 10px 20px; border-radius: 6px; font-weight: 600; cursor: pointer; border: none; font-size: 13px; transition: background 0.2s; }
+  .btn-action:hover { background: #12376b; }
+
+  /* PROFILES E FORMULARIOS */
+  .profiles-section { background: white; padding: 60px 0; border-top: 1px solid var(--borda); transition: background-color 0.3s; }
+  .section-tag { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--verde-mid); margin-bottom: 8px; }
+  .section-title { font-size: 28px; font-weight: 800; color: var(--texto); margin-bottom: 8px; }
+  .section-sub { color: var(--cinza-medio); font-size: 15px; margin-bottom: 36px; }
+  .profiles-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+  .profile-card { border: 2px solid var(--borda); border-radius: 12px; overflow: hidden; transition: border-color .2s, box-shadow .2s; cursor: pointer; background: white;}
+  .profile-header { padding: 18px; border-bottom: 1px solid var(--borda); display: flex; align-items: center; gap: 12px; }
+  .profile-icon { width: 44px; height: 44px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; color: var(--verde-escuro); }
+  .icon-produtor { background: #e8f5ee; } .icon-agente { background: #e8f0fb; color: var(--azul); } .icon-analista { background: #fff8ec; color: var(--amarelo); }
+  .profile-name { font-weight: 700; font-size: 14px; }
+  .profile-desc { font-size: 12px; color: var(--cinza-medio); margin-top: 2px; }
+  .profile-steps { padding: 16px 18px; }
+  .step-row { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--cinza); }
+  .step-num { width: 22px; height: 22px; border-radius: 50%; background: var(--verde-mid); color: white; font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .step-num.blue { background: var(--azul); } .step-num.amber { background: var(--amarelo); }
+  .step-label { font-size: 11px; font-weight: 600; color: var(--cinza-medio); text-transform: uppercase; letter-spacing: .4px; }
+  .step-text { font-size: 13px; color: var(--texto); margin-top: 2px; line-height: 1.4; }
+  .step-result { background: var(--ok-claro); border: 1px solid #b7dfc4; border-radius: 5px; padding: 4px 8px; margin-top: 6px; font-size: 11px; color: var(--ok); font-weight: 600; }
+
+  .form-container { background: white; padding: 32px; border-radius: 12px; border: 1px solid var(--borda); margin-top: 24px; }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--texto); }
+  .form-group input, .form-group select { width: 100%; padding: 12px; border: 1px solid var(--borda); border-radius: 6px; background: var(--cinza); font-size: 14px; color: var(--texto); }
+  .btn-submit { background: var(--verde-mid); color: white; border: none; padding: 14px 24px; border-radius: 6px; font-weight: 700; cursor: pointer; width: 100%; font-size: 15px; margin-top: 16px; }
+
+  /* ECOSSISTEMA ROTEADOR DE TAREFAS */
+  .eco-wrapper { padding: 60px 0; }
+  .filtro-container { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 30px; justify-content: flex-start; }
+  .btn-filtro { padding: 10px 20px; border: 1px solid var(--borda); background: white; cursor: pointer; border-radius: 20px; font-weight: 600; font-size: 13px; color: var(--texto); transition: 0.2s;}
+  .btn-filtro.active { background: var(--verde-mid); color: white; border-color: var(--verde-mid); }
+  .btn-filtro:hover:not(.active) { background: var(--cinza); }
+  
+  .grid-sistemas { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
+  .card-sistema { background: white; border: 1px solid var(--borda); padding: 24px; border-radius: 12px; transition: 0.3s; display: flex; flex-direction: column; }
+  .card-sistema h4 { margin-bottom: 10px; color: var(--texto); font-size: 16px; font-weight: 800;}
+  .card-sistema p { font-size: 13px; color: var(--cinza-medio); margin-bottom: 20px; line-height: 1.5; flex-grow: 1;}
+  .badge-finalidade { display: inline-block; background: var(--cinza); color: var(--texto); padding: 4px 10px; border-radius: 4px; font-size: 10px; font-weight: 800; margin-bottom: 12px; letter-spacing: 0.5px; text-transform: uppercase; }
+  .btn-acao { display: block; width: 100%; padding: 12px; background: var(--cinza); color: var(--texto); border: 1px solid var(--borda); border-radius: 6px; cursor: pointer; text-align: center; font-weight: 700; font-size: 13px; transition: 0.2s;}
+  .btn-acao:hover { background: var(--verde-claro); color: var(--verde-escuro); border-color: var(--verde-mid); }
+
+  /* DIAGNOSTICO DASHBOARD */
+  .diag-section { background: var(--cinza); padding: 60px 0; transition: background-color 0.3s;}
+  .trilha-decisao { display: flex; align-items: center; gap: 10px; background: white; padding: 12px 20px; border-radius: 8px; margin-bottom: 24px; font-size: 13px; color: var(--cinza-medio); overflow-x: auto; white-space: nowrap; border: 1px solid var(--borda); }
+  .trilha-decisao strong { color: var(--verde-escuro); background: var(--verde-claro); padding: 4px 10px; border-radius: 4px; border: 1px solid var(--verde-mid); }
+  .dash-resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 32px; }
+  .dash-card { background: white; border: 1px solid var(--borda); padding: 16px; border-radius: 8px; }
+  .dash-card h5 { font-size: 11px; text-transform: uppercase; color: var(--cinza-medio); margin-bottom: 6px; }
+  .dash-card .valor { font-size: 16px; font-weight: 800; color: var(--texto); }
+  .dash-card.destaque { border-color: var(--alerta); background: var(--alerta-claro); }
+  .dash-card.destaque .valor { color: var(--alerta); }
+  .dash-card.sucesso .valor { color: var(--verde-mid); }
+  .diag-panel { background: white; border-radius: 12px; border: 1px solid var(--borda); overflow: hidden; margin-bottom: 32px;}
+  .diag-panel-header { padding: 14px 18px; background: var(--verde-escuro); color: white; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .diag-panel-header h4 { font-size: 15px; font-weight: 700; }
+  .diag-body { padding: 24px; }
+  .map-layer-box { border: 1px solid var(--borda); border-radius: 8px; padding: 12px; background: var(--cinza); height: 100%;}
+  .map-mockup-area { height: 250px; margin-top: 12px; border-radius: 8px; position: relative; border: 1px solid var(--borda); overflow: hidden; }
+  .action-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+
+  /* LOADING SPINNER */
+  .spinner { width: 32px; height: 32px; border: 3px solid var(--borda); border-top-color: var(--verde-mid); border-radius: 50%; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .system-table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 13px; background: white;}
+  .system-table th, .system-table td { padding: 12px; text-align: left; border-bottom: 1px solid var(--borda); }
+  .system-table th { background: var(--cinza); color: var(--cinza-medio); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; font-size: 11px; }
+
+  /* API DEVELOPER PORTAL */
+  .api-section { background: var(--texto); padding: 60px 0; }
+  .api-meta-bar { display: flex; gap: 20px; background: rgba(255,255,255,0.05); padding: 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 24px; color: white; align-items: center; flex-wrap: wrap; font-size: 13px; }
+  .api-grid { display: grid; grid-template-columns: 300px 1fr; gap: 36px; margin-top: 24px;}
+  .code-block { background: #0d1f12; border-radius: 10px; padding: 20px; font-family: 'Courier New', monospace; font-size: 13px; line-height: 1.6; border: 1px solid #2a4a30; overflow-x: auto; color: #7de8a0; height: 350px; white-space: pre-wrap;}
+  
+  .api-category { margin-top: 24px; margin-bottom: 12px; color: #8a9bb0; font-size: 11px; text-transform: uppercase; font-weight: 800; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 6px; }
+  .api-endpoints { list-style: none; }
+  .api-endpoint-item { display: flex; flex-direction: column; padding: 12px 10px; cursor: pointer; border-radius: 6px; transition: background 0.2s; border-left: 4px solid transparent; }
+  .api-endpoint-item:hover { background: rgba(255,255,255,0.05); }
+  .api-endpoint-header { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  
+  .method { font-family: monospace; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 4px; flex-shrink: 0; }
+  .method.get { background: rgba(125,232,160,0.15); color: #7de8a0; }
+  .method.post { background: rgba(245,166,35,0.15); color: var(--amarelo); }
+  
+  .endpoint-path { color: rgba(255,255,255,0.9); font-family: monospace; font-size: 13px; word-break: break-all;}
+  .endpoint-desc { color: rgba(255,255,255,0.5); font-size: 11px; margin-top: 2px; }
+  
+  .api-status-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0;}
+  .st-online { background: #28c840; box-shadow: 0 0 6px #28c840; }
+  .st-maint { background: #febc2e; box-shadow: 0 0 6px #febc2e; }
+  .st-offline { background: #ff5f57; box-shadow: 0 0 6px #ff5f57; }
+
+  .api-tester-box { background: rgba(255,255,255,0.05); padding: 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 16px; }
+  
+  .cred-section { background: white; padding: 48px 0; border-top: 1px solid var(--borda); }
+  .cred-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 20px; margin-top: 28px; }
+  .cred-card { border: 1px solid var(--borda); border-radius: 10px; padding: 16px; display: flex; gap: 12px; align-items: flex-start; background: white;}
+  .cred-icon { font-size: 14px; font-weight: 800; color: var(--verde-mid); flex-shrink: 0; }
+  .cred-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .cred-text { font-size: 12px; color: var(--cinza-medio); line-height: 1.5; }
+
+  /* MODO NOTURNO E CHAT */
+  body.dark-theme { --cinza: #1e293b; --texto: #f8fafc; --borda: #334155; background-color: #0f172a; }
+  body.dark-theme .profile-card, body.dark-theme .tabs-container, body.dark-theme .tab-content, body.dark-theme .diag-panel, body.dark-theme .cred-card, body.dark-theme .form-container, body.dark-theme .card-sistema, body.dark-theme .btn-filtro, body.dark-theme .map-layer-box, body.dark-theme .dash-card, body.dark-theme .trilha-decisao { background-color: #1e293b; color: #f8fafc; border-color: #334155;}
+  body.dark-theme .profiles-section, body.dark-theme .eco-wrapper, body.dark-theme .cred-section, body.dark-theme .extra-section { background-color: #0f172a; }
+  body.dark-theme .form-group input, body.dark-theme .form-group select { background-color: #0f172a; color: white; border-color: #334155; }
+  body.dark-theme .badge-finalidade { background: #334155; color: white; border-color: transparent;}
+  body.dark-theme .btn-acao { background: #0f172a; color: white; border-color: #334155;}
+  body.dark-theme .btn-acao:hover { background: #334155; border-color: var(--verde-mid); }
+  body.dark-theme .system-table { background: #1e293b; }
+  body.dark-theme .system-table th { background: #0f172a; border-color: #334155; }
+  body.dark-theme .system-table td { border-color: #334155; }
+  
+  .btn-tema { background: transparent; color: white; border: 1px solid rgba(255,255,255,0.4); padding: 7px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; margin-right: 12px; }
+  .btn-tema:hover { background: rgba(255,255,255,0.1); }
+  .chat-flutuante-btn { position: fixed; bottom: 24px; right: 24px; background: var(--verde-mid); color: white; border: none; border-radius: 50px; padding: 14px 24px; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.3); z-index: 1000; transition: transform 0.2s; }
+  .chat-flutuante-btn:hover { transform: scale(1.05); }
+  .chat-janela { position: fixed; bottom: 85px; right: 24px; width: 320px; background: white; border-radius: 12px; border: 1px solid var(--borda); box-shadow: 0 10px 30px rgba(0,0,0,0.2); display: none; flex-direction: column; overflow: hidden; z-index: 1000; }
+  .chat-header { background: var(--verde-escuro); color: white; padding: 14px 16px; font-weight: 700; font-size: 14px; display: flex; justify-content: space-between; }
+  .chat-close { cursor: pointer; font-weight: bold; }
+  .chat-body { padding: 16px; height: 250px; overflow-y: auto; background: var(--cinza); font-size: 13px; }
+  .msg-bot { background: white; padding: 10px; border-radius: 8px; border: 1px solid var(--borda); margin-bottom: 10px; color: #1c2b3a;}
+  .chat-input { display: flex; border-top: 1px solid var(--borda); }
+  .chat-input input { flex: 1; border: none; padding: 14px; outline: none; background: white; color: #1c2b3a; }
+  .chat-input button { background: var(--azul); color: white; border: none; padding: 0 16px; cursor: pointer; font-weight: 600; }
+
+  /* RESPONSIVIDADE */
+  @media(max-width: 900px) {
+    .hero { grid-template-columns: 1fr; padding-top: 30px; }
+    .hero-mockup { display: none; }
+    .profiles-grid, .api-grid, .cred-grid { grid-template-columns: 1fr; }
+    .tab-buttons { flex-direction: column; }
+    .nav-links { display: none; } 
+    nav { padding: 0 16px; overflow-x: auto; }
+    .nav-logo { font-size: 15px; }
+    .btn-simular, .btn-tema { padding: 6px 10px; font-size: 12px; }
+    .forca-mobile { grid-template-columns: 1fr !important; }
+    .chat-janela { width: 90%; right: 5%; bottom: 80px; }
+    .chat-flutuante-btn { padding: 12px 18px; font-size: 13px; bottom: 16px; right: 16px; }
+    .api-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    CARtografia Cidadã
+    <span class="badge">haCARthon 2026</span>
+  </div>
+  <div class="nav-links">
+    <a class="active" onclick="mudarPaginaPrincipal(event, 'sec-inicio')">Início</a>
+    <a onclick="mudarPaginaPrincipal(event, 'sec-perfis')">Perfis</a>
+    <a onclick="mudarPaginaPrincipal(event, 'sec-fluxo')">Fluxo</a>
+    <a onclick="mudarPaginaPrincipal(event, 'sec-ecossistema')">Ecossistema CAR</a>
+    <a onclick="mudarPaginaPrincipal(event, 'sec-diagnostico')">Diagnóstico Operacional</a>
+    <a onclick="mudarPaginaPrincipal(event, 'sec-api')">API Aberta</a>
+  </div>
+  <div>
+    <button class="btn-tema" onclick="alternarTema()">Modo Escuro</button>
+    <button class="btn-simular" onclick="mudarPaginaPrincipal(event, 'sec-simular')">[Busca] Simular Consulta</button>
+  </div>
+</nav>
+
+<!-- =========================================
+     PÁGINA 1: INÍCIO
+========================================= -->
+<div id="sec-inicio" class="secao-pagina active">
+  <div style="background: linear-gradient(135deg, var(--verde-escuro) 0%, #1a5c30 60%, #1a4a8b 100%); padding: 0 24px;">
+    <div class="hero">
+      <div class="hero-text">
+        <div class="hero-tag">Camada de orientação sobre o ecossistema do CAR</div>
+        <h1>Mapeamento <em>participativo</em> para territórios reais</h1>
+        <p class="hero-sub">Conecta produtores rurais, comunidades tradicionais e técnicos ao SICAR - com drones, protocolos validados pelo IBGE e API aberta de dados geoespaciais.</p>
+        <div class="hero-actions">
+          <button class="btn-primary" onclick="mudarPaginaPrincipal(event, 'sec-fluxo')">Explorar o fluxo</button>
+          <button class="btn-secondary" onclick="mudarPaginaPrincipal(event, 'sec-diagnostico')">Ver painel de decisão</button>
+          <button class="btn-ghost" onclick="mudarPaginaPrincipal(event, 'sec-api')">API Docs</button>
+        </div>
+      </div>
+      <div class="hero-mockup">
+        <div class="mockup-window">
+          <div class="mockup-bar">
+            <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+            <div class="mockup-url">cartografiacidada.car.gov.br/diagnostico?id=MG-1234567</div>
+          </div>
+          <div class="mockup-content">
+            <div class="mockup-map">
+              <div class="map-overlay"></div>
+              <div class="map-pin p1">[!] APP suprimida</div>
+              <div class="map-pin p2">[OK] RL registrada</div>
+              <div class="map-pin p3">[*] Drone validado</div>
+              <div class="map-legend">
+                <div class="legend-item"><span class="dot-legend" style="background:#e84040"></span> Pendência</div>
+                <div class="legend-item"><span class="dot-legend" style="background:#1a6b3a"></span> Conforme</div>
+                <div class="legend-item"><span class="dot-legend" style="background:#f5a623"></span> Em análise</div>
+              </div>
+            </div>
+            <div class="mockup-stats">
+              <div class="mstat"><div class="val">82%</div><div class="lab">Conformidade</div></div>
+              <div class="mstat"><div class="val">3,2ha</div><div class="lab">APP a restaurar</div></div>
+              <div class="mstat"><div class="val">SICAR</div><div class="lab">Sistema origem</div></div>
+            </div>
+            <div class="mockup-alert">Análise do OEMA pendente - prazo: 15 dias. <strong style="margin-left:auto;color:#7a5000;cursor:pointer;" onclick="mudarPaginaPrincipal(event, 'sec-diagnostico')">Ver -></strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrapper" style="margin-top: -30px;">
+    <div class="tabs-container" id="tabs-inicio">
+      <div class="tab-buttons">
+        <button class="tab-btn active" onclick="abrirAba(event, 'aba-mapa', 'tabs-inicio')">Camadas de Satélite</button>
+        <button class="tab-btn" onclick="abrirAba(event, 'aba-relatorio', 'tabs-inicio')">Relatórios</button>
+        <button class="tab-btn" onclick="abrirAba(event, 'aba-documentos', 'tabs-inicio')">Documentação</button>
+      </div>
+
+      <div id="aba-mapa" class="tab-content active">
+        <h4>Visualização Georreferenciada e Camadas</h4>
+        <p>A plataforma conecta imagens coletadas em campo com os dados do SICAR para validação e comparação.</p>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-top: 16px;">
+          <div>
+            <h5 style="margin-bottom: 10px; color: var(--texto);">Comparação Visual</h5>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+              <div class="map-layer-box">
+                <strong style="font-size: 12px; display:block; margin-bottom:4px;">Declarado no CAR</strong>
+                <div class="map-mockup-area" style="background: #e8f5ee;">
+                   <div style="position:absolute; top:20px; left:20px; border:2px dashed #1a6b3a; width: 60%; height: 50%; background: rgba(26,107,58,0.1);"></div>
+                </div>
+              </div>
+              <div class="map-layer-box">
+                <strong style="font-size: 12px; display:block; margin-bottom:4px;">Observado (Ortofoto / SNIF)</strong>
+                <div class="map-mockup-area" style="background: #f4f6f8;">
+                   <div style="position:absolute; top:20px; left:20px; border:2px dashed #1a6b3a; width: 60%; height: 50%; background: rgba(26,107,58,0.1);"></div>
+                   <div style="position:absolute; top:40px; left:30px; border:2px solid #e84040; width: 30%; height: 20%; background: rgba(232,64,64,0.2);"></div>
+                </div>
+              </div>
+            </div>
+            
+            <h5 style="margin-top: 20px; margin-bottom: 10px; color: var(--texto);">Legenda Visual</h5>
+            <div style="display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; background: var(--cinza); padding: 12px; border-radius: 8px;">
+               <span style="display:flex; align-items:center;"><span class="dot-legend" style="background:#1a6b3a;"></span> Conforme</span>
+               <span style="display:flex; align-items:center;"><span class="dot-legend" style="background:#f5a623;"></span> Em análise</span>
+               <span style="display:flex; align-items:center;"><span class="dot-legend" style="background:#e84040;"></span> Pendência</span>
+               <span style="display:flex; align-items:center;"><span class="dot-legend" style="background:#1a4a8b;"></span> Território tradicional</span>
+               <span style="display:flex; align-items:center;"><span class="dot-legend" style="background:#ffffff; border: 1px solid #d1dde9;"></span> Sem dado</span>
+            </div>
+          </div>
+
+          <div>
+            <h5 style="margin-bottom: 10px; color: var(--texto);">Controles de Camada</h5>
+            <ul style="list-style: none; font-size: 13px; margin-bottom: 20px; color: var(--texto);">
+              <li style="margin-bottom: 6px;"><label><input type="checkbox" checked> Imóvel declarado</label></li>
+              <li style="margin-bottom: 6px;"><label><input type="checkbox" checked> APP (Área de Preservação Permanente)</label></li>
+              <li style="margin-bottom: 6px;"><label><input type="checkbox" checked> Reserva Legal</label></li>
+              <li style="margin-bottom: 6px;"><label><input type="checkbox" checked> Ortofoto de drone</label></li>
+              <li style="margin-bottom: 6px;"><label><input type="checkbox"> Base de referência SNIF</label></li>
+              <li style="margin-bottom: 6px;"><label><input type="checkbox"> Território tradicional</label></li>
+            </ul>
+
+            <h5 style="margin-bottom: 10px; color: var(--texto);">Ações Disponíveis</h5>
+            <div style="display: flex; flex-direction: column; gap: 8px;">
+              <button class="btn-acao" style="padding: 8px;">Baixar GeoJSON</button>
+              <button class="btn-acao" style="padding: 8px;">Baixar GeoPackage</button>
+              <button class="btn-acao" style="padding: 8px; background: var(--verde-mid); color: white; border-color: var(--verde-mid);">Enviar para validação técnica</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="aba-relatorio" class="tab-content">
+        <h4>Exportação de Diagnósticos</h4>
+        <p>O sistema gera relatórios completos de conformidade ambiental para o produtor rural apresentar aos órgãos de regulamentação ou bancos.</p>
+        <button class="btn-action" onclick="alert('Iniciando o download do Relatório em PDF.')">Exportar PDF</button>
+      </div>
+      <div id="aba-documentos" class="tab-content">
+        <h4>Central de Matrículas e Recibos</h4>
+        <p>Gerencie as matrículas do imóvel, CPF/CNPJ vinculados e o Recibo de Inscrição do CAR gerado pelo sistema central.</p>
+        <button class="btn-action" onclick="alert('Abrindo formulário para upload.')" style="background: var(--verde-mid);">Fazer Upload de Documento</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================
+     PÁGINA: SIMULAR CONSULTA
+========================================= -->
+<div id="sec-simular" class="secao-pagina">
+  <div class="wrapper" style="padding: 60px 0; max-width: 700px;">
+    <div class="section-tag">Consulta Integrada</div>
+    <div class="section-title">Simulador de Consulta CAR</div>
+    <div class="section-sub">Veja o fluxo completo de uma consulta ao ecossistema CAR, consolidando dados do SICAR sem precisar acessar múltiplos sistemas[cite: 1].</div>
+
+    <div class="form-container" id="simular-form">
+      <div class="form-group">
+        <label>Código CAR ou CPF</label>
+        <input type="text" id="simular-input" placeholder="Ex: MG-1234567 ou 000.000.000-00">
+      </div>
+      <div class="form-group">
+        <label>Tipo de Usuário</label>
+        <select id="simular-select">
+          <option>Produtor / Possuidor</option>
+          <option>Agente Local / Multiplicador</option>
+          <option>Analista OEMA</option>
+        </select>
+      </div>
+      <button class="btn-submit" onclick="executarSimulacao()">Consultar Base Nacional</button>
+    </div>
+
+    <div id="simular-loading" style="display: none; text-align: center; padding: 60px 20px;">
+      <div class="spinner" style="margin: 0 auto 20px;"></div>
+      <p style="color: var(--cinza-medio); font-weight: 600; font-size: 16px;">Buscando e cruzando dados no ecossistema oficial...</p>
+    </div>
+
+    <div id="simular-resultado" style="display: none; margin-top: 24px;">
+      <div class="diag-panel">
+        <div class="diag-panel-header" style="background: var(--azul);">
+          <h4 style="margin: 0;">Resultado da Consulta</h4><div class="status-pill">Encontrado</div>
+        </div>
+        <div class="diag-body">
+          <div class="diag-row"><span class="diag-label">Imóvel</span><span style="font-weight: 700;">Fazenda Bela Vista (Fictício)</span></div>
+          <div class="diag-row"><span class="diag-label">Área Total</span><span style="font-weight: 700;">120 ha</span></div>
+          <div class="diag-row"><span class="diag-label">Situação do Cadastro</span><span class="badge-warn">[!] Em análise / Pendente</span></div>
+          <div class="diag-row"><span class="diag-label">Conformidade (Auto-declarada)</span><span style="font-weight: 700;">75%</span></div>
+
+          <div style="background: var(--alerta-claro); border: 1px solid #f5b5b5; border-radius: 8px; padding: 12px 14px; margin-top: 16px; font-size: 13px; color: #8b1a1a;">
+            <strong>Aviso de Pendência que exige ação:</strong><br>
+            Sobreposição de 2 ha em Área de Preservação Permanente (APP) identificada no cruzamento de dados.
+          </div>
+
+          <div style="background: var(--cinza); padding: 16px; border-radius: 8px; margin-top: 16px; border: 1px solid var(--borda);">
+            <strong style="font-size: 12px; color: var(--azul); text-transform: uppercase;">Encaminhamento Sugerido no Ecossistema:</strong>
+            <p style="font-size: 13px; margin-top: 6px; color: var(--texto);">O sistema detectou que o imóvel precisa de adequação ambiental ou envio de novos polígonos. Acesse o diagnóstico completo para decidir a ação[cite: 1].</p>
+          </div>
+
+          <button class="btn-submit" style="background: var(--azul);" onclick="mudarPaginaPrincipal(event, 'sec-diagnostico')">Ir para Painel de Decisão e Diagnóstico</button>
+          
+          <div style="text-align: center; margin-top: 16px;">
+            <a href="#" style="font-size: 13px; color: var(--cinza-medio); text-decoration: underline;" onclick="resetarSimulacao(); return false;">Fazer nova consulta</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================
+     PÁGINA: PERFIS E CRIAÇÃO DE PERFIL
+========================================= -->
+<div id="sec-perfis" class="secao-pagina">
+  <div class="profiles-section">
+    <div class="wrapper">
+      <div style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 36px; flex-wrap: wrap;">
+        <div>
+          <div class="section-tag">Jornadas por perfil</div>
+          <div class="section-title">Quem usa e como usa</div>
+          <div class="section-sub" style="margin-bottom:0;">Três caminhos diferentes, um ecossistema conectado.</div>
+        </div>
+        <button class="btn-primary" onclick="mudarPaginaPrincipal(event, 'sec-criar-perfil')" style="margin-top: 10px;">Criar seu perfil</button>
+      </div>
+
+      <div class="profiles-grid">
+        <div class="profile-card active">
+          <div class="profile-header"><div class="profile-icon icon-produtor">PR</div><div><div class="profile-name">Produtor / Possuidor Rural</div><div class="profile-desc">Imóveis rurais, assentamentos, posses</div></div></div>
+          <div class="profile-steps">
+            <div class="step-row"><div class="step-num">1</div><div class="step-body"><div class="step-label">Entrada</div><div class="step-text">Informa CPF/CNPJ na Central</div></div></div>
+            <div class="step-row"><div class="step-num">2</div><div class="step-body"><div class="step-label">Ação</div><div class="step-text">Cruza dados para pré-preencher polígono</div></div></div>
+            <div class="step-row"><div class="step-num">3</div><div class="step-body"><div class="step-label">Resultado</div><div class="step-text">Recibo do CAR gerado</div><div class="step-result">[OK] Conformidade 82%</div></div></div>
+          </div>
+        </div>
+        <div class="profile-card">
+          <div class="profile-header"><div class="profile-icon icon-agente">AG</div><div><div class="profile-name">Multiplicador / Agente</div><div class="profile-desc">Técnicos de extensão, sindicatos</div></div></div>
+          <div class="profile-steps">
+            <div class="step-row"><div class="step-num blue">1</div><div class="step-body"><div class="step-label">Entrada</div><div class="step-text">Acessa kit de drone e protocolo</div></div></div>
+            <div class="step-row"><div class="step-num blue">2</div><div class="step-body"><div class="step-label">Ação</div><div class="step-text">Coleta ortofotos em campo</div></div></div>
+            <div class="step-row"><div class="step-num blue">3</div><div class="step-body"><div class="step-label">Resultado</div><div class="step-text">Polígono refinado para validação</div><div class="step-result warning">[Aviso] Validação OEMA</div></div></div>
+          </div>
+        </div>
+        <div class="profile-card">
+          <div class="profile-header"><div class="profile-icon icon-analista">AN</div><div><div class="profile-name">Analista / Técnico OEMA</div><div class="profile-desc">Engenheiros, florestais, biólogos</div></div></div>
+          <div class="profile-steps">
+            <div class="step-row"><div class="step-num amber">1</div><div class="step-body"><div class="step-label">Entrada</div><div class="step-text">Recebe fila de polígonos no Painel</div></div></div>
+            <div class="step-row"><div class="step-num amber">2</div><div class="step-body"><div class="step-label">Ação</div><div class="step-text">Compara ortofoto com camadas SNIF</div></div></div>
+            <div class="step-row"><div class="step-num amber">3</div><div class="step-body"><div class="step-label">Resultado</div><div class="step-text">Valida ou devolve com nota técnica</div><div class="step-result">[OK] Base atualizada</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="sec-criar-perfil" class="secao-pagina">
+  <div class="wrapper" style="padding: 60px 0;">
+    <div class="section-tag">Cadastro no Sistema</div>
+    <div class="section-title">Crie seu Perfil</div>
+    <div class="section-sub">Selecione com qual perfil você se identifica e adicione seus dados pessoais.</div>
+    
+    <div class="tabs-container" id="tabs-cadastro" style="margin-top: 24px;">
+      <div class="tab-buttons">
+        <button class="tab-btn active" onclick="abrirAba(event, 'cad-produtor', 'tabs-cadastro')">Sou Produtor Rural</button>
+        <button class="tab-btn" onclick="abrirAba(event, 'cad-agente', 'tabs-cadastro')">Sou Agente/Técnico</button>
+        <button class="tab-btn" onclick="abrirAba(event, 'cad-analista', 'tabs-cadastro')">Sou Analista OEMA</button>
+      </div>
+      
+      <div id="cad-produtor" class="tab-content active">
+        <h4>Cadastro de Produtor ou Possuidor Rural</h4>
+        <p>Preencha os dados abaixo para acessar seus diagnósticos e o módulo pré-preenchido.</p>
+      </div>
+      <div id="cad-agente" class="tab-content">
+        <h4>Cadastro de Agente Multiplicador</h4>
+        <p>Adicione seu CREA ou credencial de associação para acessar o programa de drones.</p>
+      </div>
+      <div id="cad-analista" class="tab-content">
+        <h4>Cadastro de Analista OEMA</h4>
+        <p>Informe sua matrícula governamental para acessar o painel de revisão de polígonos.</p>
+      </div>
+    </div>
+
+    <div class="form-container">
+      <div class="form-group">
+        <label>Nome Completo</label>
+        <input type="text" placeholder="Digite seu nome completo">
+      </div>
+      <div class="form-group" style="display:grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+        <div>
+          <label>CPF ou CNPJ</label>
+          <input type="text" placeholder="Apenas números">
+        </div>
+        <div>
+          <label>Telefone / WhatsApp</label>
+          <input type="text" placeholder="(DD) 90000-0000">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>E-mail de Contato</label>
+        <input type="email" placeholder="seuemail@exemplo.com">
+      </div>
+      <button class="btn-submit" onclick="alert('Dados salvos com sucesso!')">Salvar Dados Pessoais</button>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================
+     PÁGINA: FLUXO
+========================================= -->
+<div id="sec-fluxo" class="secao-pagina">
+  <div class="wrapper" style="padding: 60px 0;">
+    <div class="section-tag">Jornada do Usuário</div>
+    <div class="section-title">Fluxo e Orientações</div>
+    <div class="section-sub">Acesse dúvidas frequentes, instruções de uso e demonstração do controle do sistema.</div>
+
+    <div class="tabs-container" id="tabs-fluxo" style="margin-top: 36px;">
+      <div class="tab-buttons">
+        <button class="tab-btn active" onclick="abrirAba(event, 'fluxo-duvidas', 'tabs-fluxo')">[?] Dúvidas Frequentes</button>
+        <button class="tab-btn" onclick="abrirAba(event, 'fluxo-orientacao', 'tabs-fluxo')">[>] Orientações Básicas</button>
+        <button class="tab-btn" onclick="abrirAba(event, 'fluxo-controle', 'tabs-fluxo')">[PC] Controle de Sistema</button>
+      </div>
+
+      <div id="fluxo-duvidas" class="tab-content active">
+        <h4>Dúvidas frequentes</h4>
+        <div style="margin-top: 20px;">
+          <div style="margin-bottom: 16px; border-bottom: 1px solid var(--borda); padding-bottom: 16px;">
+            <strong style="color: var(--verde-mid);">O que é a CARtografia Cidadã?</strong>
+            <p style="margin-top: 6px; font-size: 13px;">É uma camada de orientação para ajudar o usuário a entender o CAR e acessar o sistema certo para cada necessidade.</p>
+          </div>
+          <div style="margin-bottom: 16px; border-bottom: 1px solid var(--borda); padding-bottom: 16px;">
+            <strong style="color: var(--verde-mid);">Ela substitui o SICAR?</strong>
+            <p style="margin-top: 6px; font-size: 13px;">Não. Ela complementa os fluxos oficiais do CAR e direciona o usuário para os sistemas existentes.</p>
+          </div>
+          <div style="margin-bottom: 16px; border-bottom: 1px solid var(--borda); padding-bottom: 16px;">
+            <strong style="color: var(--verde-mid);">Quando devo usar a Consulta Pública?</strong>
+            <p style="margin-top: 6px; font-size: 13px;">Quando quiser verificar a situação básica de um imóvel antes de seguir com cadastro ou regularização.</p>
+          </div>
+          <div style="margin-bottom: 16px; border-bottom: 1px solid var(--borda); padding-bottom: 16px;">
+            <strong style="color: var(--verde-mid);">Para que serve o Painel de Regularização?</strong>
+            <p style="margin-top: 6px; font-size: 13px;">Para acompanhar pendências, análise e encaminhamentos ligados ao PRA.</p>
+          </div>
+          <div style="margin-bottom: 16px; border-bottom: 1px solid var(--borda); padding-bottom: 16px;">
+            <strong style="color: var(--verde-mid);">O que é o módulo pré-preenchido?</strong>
+            <p style="margin-top: 6px; font-size: 13px;">É o fluxo usado para criar ou revisar cadastros com dados já carregados no ambiente de testes.</p>
+          </div>
+          <div style="margin-bottom: 16px; border-bottom: 1px solid var(--borda); padding-bottom: 16px;">
+            <strong style="color: var(--verde-mid);">Posso usar sem internet?</strong>
+            <p style="margin-top: 6px; font-size: 13px;">Sim. O módulo offline permite trabalhar em campo e depois enviar no ambiente de testes.</p>
+          </div>
+          <div style="margin-bottom: 16px; border-bottom: 1px solid var(--borda); padding-bottom: 16px;">
+            <strong style="color: var(--verde-mid);">Quem pode usar a plataforma?</strong>
+            <p style="margin-top: 6px; font-size: 13px;">Produtores, possuidores, agentes locais e analistas técnicos.</p>
+          </div>
+          <div style="margin-bottom: 16px;">
+            <strong style="color: var(--verde-mid);">O que faço quando aparece uma pendência?</strong>
+            <p style="margin-top: 6px; font-size: 13px;">Siga o encaminhamento indicado pelo sistema, como correção, revisão técnica ou regularização ambiental.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="fluxo-orientacao" class="tab-content">
+        <h4>Orientações Básicas para Uso</h4>
+        <p>Siga os passos abaixo para iniciar sua jornada na plataforma:</p>
+        <div style="display: grid; gap: 16px; margin-top: 20px;">
+          <div style="background: var(--cinza); padding: 16px; border-radius: 8px;">
+            <strong>Passo 1: Identificação</strong><br>
+            <span style="font-size: 13px; color: var(--cinza-medio);">Acesse a aba "Perfis", clique em "Criar seu perfil" e preencha o formulário para ter acesso ao seu painel.</span>
+          </div>
+          <div style="background: var(--cinza); padding: 16px; border-radius: 8px;">
+            <strong>Passo 2: Diagnóstico Prévio</strong><br>
+            <span style="font-size: 13px; color: var(--cinza-medio);">Use o "Simular Consulta" com seu CPF para ver o nível de conformidade do seu imóvel e identificar pendências (ex: APP suprimida).</span>
+          </div>
+          <div style="background: var(--cinza); padding: 16px; border-radius: 8px;">
+            <strong>Passo 3: Envio de Dados</strong><br>
+            <span style="font-size: 13px; color: var(--cinza-medio);">Se houver necessidade de retificação, utilize a área de "Upload de Ortofoto" para enviar o arquivo GeoJSON validado.</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="fluxo-controle" class="tab-content">
+        <h4>Demonstração do Controle de Sistema</h4>
+        <p>Visão gerencial simulada do Painel de Regularização para os analistas e técnicos.</p>
+        <table class="system-table">
+          <thead>
+            <tr>
+              <th>Código do Imóvel</th>
+              <th>Município / UF</th>
+              <th>Status do Mapeamento</th>
+              <th>Ação</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>MG-1234567-ABCDE</td>
+              <td>Belo Horizonte / MG</td>
+              <td style="color: var(--amarelo); font-weight: bold;">[Aviso] Revisão OEMA</td>
+              <td><button class="btn-action" style="padding: 4px 10px; font-size: 11px;">Analisar Polígono</button></td>
+            </tr>
+            <tr>
+              <td>SP-9876543-XYZW</td>
+              <td>Ribeirão Preto / SP</td>
+              <td style="color: var(--ok); font-weight: bold;">[OK] Validado SICAR</td>
+              <td><button class="btn-action" style="padding: 4px 10px; font-size: 11px; background: var(--cinza-medio);">Ver Recibo</button></td>
+            </tr>
+            <tr>
+              <td>BA-5555555-QWER</td>
+              <td>Porto Seguro / BA</td>
+              <td style="color: var(--alerta); font-weight: bold;">[!] Sobreposição</td>
+              <td><button class="btn-action" style="padding: 4px 10px; font-size: 11px;">Notificar Técnico</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================
+     PÁGINA: ECOSSISTEMA CAR (ROTEADOR)
+========================================= -->
+<div id="sec-ecossistema" class="secao-pagina">
+  <div class="wrapper eco-wrapper">
+    <div class="section-tag">Roteador Oficial</div>
+    <h2 style="margin-bottom: 10px; color: var(--texto);">Sistemas, Plataformas e Repositórios do CAR</h2>
+    <p style="margin-bottom: 30px; color: var(--cinza-medio);">Selecione o que você precisa fazer para encontrar a ferramenta correta dentro do ecossistema governamental[cite: 1].</p>
+
+    <div class="filtro-container">
+      <button class="btn-filtro active" onclick="filtrarSistemas(event, 'todos')">Todos os Sistemas</button>
+      <button class="btn-filtro" onclick="filtrarSistemas(event, 'cadastro')">Cadastrar / Revisar</button>
+      <button class="btn-filtro" onclick="filtrarSistemas(event, 'consulta')">Consultar / Monitorar</button>
+      <button class="btn-filtro" onclick="filtrarSistemas(event, 'gestao')">Gestão e Regularização</button>
+      <button class="btn-filtro" onclick="filtrarSistemas(event, 'dev')">Manuais e Desenvolvimento</button>
+    </div>
+
+    <div class="grid-sistemas" id="lista-sistemas">
+      <div class="card-sistema" data-tipo="cadastro">
+        <span class="badge-finalidade">Cadastro</span>
+        <h4>Módulo Pré-Preenchido[cite: 1]</h4>
+        <p>Use o fluxo para criar ou revisar cadastros com dados já carregados no ambiente de testes[cite: 1].</p>
+        <button class="btn-acao" onclick="window.open('https://car-sus.dataprev.gov.br/#/baixar')">Acessar Módulo</button>
+      </div>
+
+      <div class="card-sistema" data-tipo="cadastro">
+        <span class="badge-finalidade">Cadastro</span>
+        <h4>Módulo Offline[cite: 1]</h4>
+        <p>Trabalhar em campo sem internet e enviar posteriormente através do ambiente de testes[cite: 1].</p>
+        <button class="btn-acao" onclick="window.open('https://car-sus.dataprev.gov.br/#/baixar')">Baixar Módulo Offline</button>
+      </div>
+
+      <div class="card-sistema" data-tipo="gestao">
+        <span class="badge-finalidade">Gestão</span>
+        <h4>Central do Proprietário/Possuidor[cite: 1]</h4>
+        <p>Visualizar os imóveis disponíveis associados ao seu CPF/CNPJ e gerenciar as informações[cite: 1].</p>
+        <button class="btn-acao" onclick="window.open('https://car-sus.dataprev.gov.br/#/central/acesso')">Acessar Central</button>
+      </div>
+
+      <div class="card-sistema" data-tipo="consulta">
+        <span class="badge-finalidade">Consulta</span>
+        <h4>Novo Consulta Pública de Dados[cite: 1]</h4>
+        <p>Verifique a situação básica de um imóvel antes de seguir com cadastro ou regularização[cite: 1].</p>
+        <button class="btn-acao" onclick="alert('Redirecionando...')">Abrir Consulta</button>
+      </div>
+
+      <div class="card-sistema" data-tipo="gestao">
+        <span class="badge-finalidade">Gestão</span>
+        <h4>Painel da Regularização Ambiental[cite: 1]</h4>
+        <p>Acompanhar pendências, análise técnica do OEMA e encaminhamentos ligados ao PRA[cite: 1].</p>
+        <button class="btn-acao" onclick="alert('Redirecionando...')">Ver Painel</button>
+      </div>
+
+      <div class="card-sistema" data-tipo="consulta">
+        <span class="badge-finalidade">Consulta</span>
+        <h4>Meu Imóvel Rural[cite: 1]</h4>
+        <p>Conferir os vínculos de titularidade e todas as demais informações integradas da sua propriedade[cite: 1].</p>
+        <button class="btn-acao" onclick="alert('Abrindo...')">Acessar Imóvel</button>
+      </div>
+
+      <div class="card-sistema" data-tipo="consulta">
+        <span class="badge-finalidade">Monitoramento</span>
+        <h4>Painel de Dados do CAR[cite: 1]</h4>
+        <p>Acesse estatísticas gerais consolidadas e métricas unificadas do sistema nacional[cite: 1].</p>
+        <button class="btn-acao" onclick="alert('Abrindo Painel...')">Explorar Dados</button>
+      </div>
+      
+      <div class="card-sistema" data-tipo="consulta">
+        <span class="badge-finalidade">Consulta</span>
+        <h4>Bases de Referência do SNIF[cite: 1]</h4>
+        <p>Consultar as bases de referência oficiais do Sistema Nacional de Informações Florestais[cite: 1].</p>
+        <button class="btn-acao" onclick="alert('Abrindo Base SNIF...')">Acessar SNIF</button>
+      </div>
+
+      <div class="card-sistema" data-tipo="consulta">
+        <span class="badge-finalidade">Monitoramento</span>
+        <h4>Status do Código Florestal[cite: 1]</h4>
+        <p>Plataforma "Onde Estamos na Implementação" para observar os avanços da lei no Brasil[cite: 1].</p>
+        <button class="btn-acao" onclick="alert('Abrindo Monitoramento...')">Ver Status</button>
+      </div>
+
+      <div class="card-sistema" data-tipo="dev">
+        <span class="badge-finalidade">Desenvolvimento</span>
+        <h4>Rural Environmental Registry - RER[cite: 1]</h4>
+        <p>Acesse a plataforma de tecnologia, GitHub de código aberto e manuais do CAR[cite: 1].</p>
+        <button class="btn-acao" onclick="alert('Abrindo Repositório RER...')">Ver Plataforma RER</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================
+     PÁGINA 5: DIAGNÓSTICO (PAINEL DE DECISÃO)
+========================================= -->
+<div id="sec-diagnostico" class="secao-pagina">
+  <div class="diag-section">
+    <div class="wrapper">
+      <div class="section-tag">Painel de Decisão</div>
+      <div class="section-title">Diagnóstico e Próximos Passos</div>
+      <div class="section-sub">Extrato operacional com comparação de camadas e roteamento direto para o sistema oficial[cite: 1].</div>
+
+      <div class="trilha-decisao">
+        <span>Consulta</span>
+        <span class="arrow">>></span>
+        <strong>Diagnóstico Operacional</strong>
+        <span class="arrow">>></span>
+        <span>Análise de Camadas</span>
+        <span class="arrow">>></span>
+        <span>Sistema Correto</span>
+      </div>
+
+      <div class="dash-resumo">
+        <div class="dash-card">
+          <h5>Status Geral</h5>
+          <div class="valor" style="color: var(--alerta);">Pendente</div>
+        </div>
+        <div class="dash-card sucesso">
+          <h5>Conformidade</h5>
+          <div class="valor">82%</div>
+        </div>
+        <div class="dash-card destaque">
+          <h5>Pendência Principal</h5>
+          <div class="valor" style="font-size: 14px;">APP Suprimida (3,2ha)</div>
+        </div>
+        <div class="dash-card">
+          <h5>Ação Recomendada</h5>
+          <div class="valor" style="font-size: 14px; color: var(--azul);">Adesão ao PRA</div>
+        </div>
+      </div>
+
+      <div class="diag-panel">
+        <div class="diag-panel-header">
+          <h4 style="margin: 0;">Análise de Camadas Georreferenciadas</h4>
+          <div class="status-pill" style="background: rgba(255,255,255,0.2);">Imóvel MG-1234567</div>
+        </div>
+        <div class="diag-body">
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px;">
+            <div>
+              <h5 style="margin-bottom: 12px; color: var(--texto); font-size: 14px;">Comparação Visual</h5>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="map-layer-box">
+                  <strong style="font-size: 12px; display:block; margin-bottom: 4px; color: var(--texto);">Declarado no CAR</strong>
+                  <div class="map-mockup-area" style="background: var(--branco);">
+                    <div style="position:absolute; top:20px; left:20px; border:2px dashed var(--verde-mid); width: 60%; height: 50%; background: rgba(26,107,58,0.1);"></div>
+                  </div>
+                </div>
+                <div class="map-layer-box">
+                  <strong style="font-size: 12px; display:block; margin-bottom: 4px; color: var(--texto);">Observado (Ortofoto / SNIF)[cite: 1]</strong>
+                  <div class="map-mockup-area" style="background: var(--cinza);">
+                    <div style="position:absolute; top:20px; left:20px; border:2px dashed var(--verde-mid); width: 60%; height: 50%; background: rgba(26,107,58,0.1);"></div>
+                    <div style="position:absolute; top:40px; left:30px; border:2px solid var(--alerta); width: 30%; height: 20%; background: rgba(232,64,64,0.2);"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; background: var(--cinza); padding: 12px; border-radius: 8px; margin-top: 16px; border: 1px solid var(--borda);">
+                <span style="display:flex; align-items:center; color: var(--texto);"><span class="dot-legend" style="background:var(--verde-mid);"></span> Conforme</span>
+                <span style="display:flex; align-items:center; color: var(--texto);"><span class="dot-legend" style="background:var(--amarelo);"></span> Em análise</span>
+                <span style="display:flex; align-items:center; color: var(--texto);"><span class="dot-legend" style="background:var(--alerta);"></span> Pendente</span>
+                <span style="display:flex; align-items:center; color: var(--texto);"><span class="dot-legend" style="background:var(--azul);"></span> Território tradicional</span>
+                <span style="display:flex; align-items:center; color: var(--texto);"><span class="dot-legend" style="background:var(--cinza-medio);"></span> Sem dado</span>
+              </div>
+            </div>
+
+            <div>
+              <h5 style="margin-bottom: 12px; color: var(--texto); font-size: 14px;">Controles de Camada</h5>
+              <div style="background: var(--cinza); padding: 16px; border-radius: 8px; border: 1px solid var(--borda); margin-bottom: 20px;">
+                <ul style="list-style: none; font-size: 13px; color: var(--texto);">
+                  <li style="margin-bottom: 8px;"><label style="cursor:pointer;"><input type="checkbox" checked> Imóvel declarado</label></li>
+                  <li style="margin-bottom: 8px;"><label style="cursor:pointer;"><input type="checkbox" checked> APP (Área de Preservação Permanente)</label></li>
+                  <li style="margin-bottom: 8px;"><label style="cursor:pointer;"><input type="checkbox" checked> Reserva Legal</label></li>
+                  <li style="margin-bottom: 8px;"><label style="cursor:pointer;"><input type="checkbox" checked> Ortofoto de drone</label></li>
+                  <li style="margin-bottom: 8px;"><label style="cursor:pointer;"><input type="checkbox"> Base de referência SNIF[cite: 1]</label></li>
+                  <li><label style="cursor:pointer;"><input type="checkbox"> Território tradicional</label></li>
+                </ul>
+              </div>
+
+              <h5 style="margin-bottom: 12px; color: var(--texto); font-size: 14px;">Informações de Coleta (Drone)</h5>
+              <div style="font-size: 12px; background: var(--cinza); padding: 16px; border-radius: 8px; border: 1px solid var(--borda); color: var(--texto);">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 6px;"><span>Data da coleta:</span> <strong>15/05/2026</strong></div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 6px;"><span>Equipamento:</span> <strong>DJI Mini 4 Pro</strong></div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 6px;"><span>Protocolo de voo:</span> <strong>Padrão SICAR</strong></div>
+                <div style="display: flex; justify-content: space-between; margin-bottom: 6px;"><span>GSD:</span> <strong>5 cm/pixel</strong></div>
+                <div style="display: flex; justify-content: space-between;"><span>Georreferenciamento:</span> <strong style="color: var(--verde-mid);">Validado RTK</strong></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h4 style="font-size: 18px; color: var(--texto); margin-bottom: 16px;">Ações Disponíveis e Encaminhamento</h4>
+      <div class="action-grid">
+        <button class="btn-acao" onclick="alert('Redirecionando para o Painel de Regularização...')">Abrir Painel de Regularização[cite: 1]</button>
+        <button class="btn-acao" onclick="alert('Abrindo Consulta Pública...')">Abrir Consulta Pública[cite: 1]</button>
+        <button class="btn-acao" onclick="window.open('https://car-sus.dataprev.gov.br/#/baixar')">Ir para Módulo Pré-preenchido[cite: 1]</button>
+        <button class="btn-acao" onclick="window.open('https://car-sus.dataprev.gov.br/#/baixar')">Baixar Módulo Offline[cite: 1]</button>
+        <button class="btn-acao" onclick="window.open('https://car-sus.dataprev.gov.br/#/enviar')" style="background: var(--verde-mid); color: white; border-color: var(--verde-mid);">Enviar (Ambiente de Testes)[cite: 1]</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- =========================================
+     PÁGINA 6: API ABERTA (DEVELOPER PORTAL)
+========================================= -->
+<div id="sec-api" class="secao-pagina">
+  <div class="api-section">
+    <div class="wrapper">
+      <div class="section-tag">Developer Portal</div>
+      <div class="section-title" style="color:white;">API Aberta de Dados Geoespaciais</div>
+      <div class="section-sub">Integre sistemas e consulte dados do SICAR em tempo real usando formatos abertos.</div>
+      
+      <!-- Meta Bar & Authentication -->
+      <div class="api-meta-bar">
+        <div><strong>Versão:</strong> v1</div>
+        <div><strong>Limite:</strong> 1.000 requisições/dia</div>
+        <div><strong>Formato Padrão:</strong> GeoJSON</div>
+        <div><strong>Autenticação:</strong> Bearer Token</div>
+        <div style="margin-left: auto; display: flex; gap: 8px;">
+          <input type="text" id="apiKeyInput" placeholder="Insira sua API Key..." style="padding: 8px; border-radius: 4px; border: 1px solid #334155; background: #0f172a; color: white;">
+          <button onclick="autenticarAPI()" style="background: var(--verde-mid); color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; font-weight: bold;">Autenticar</button>
+        </div>
+      </div>
+
+      <div class="api-grid">
+        <!-- Sidebar with Endpoints -->
+        <div>
+           <!-- Categoria: Consulta -->
+           <div class="api-category">Consulta</div>
+           <ul class="api-endpoints">
+             <li class="api-endpoint-item" onclick="mostrarEndpoint('imovel', event)" style="border-left: 4px solid var(--verde-mid); background: rgba(255,255,255,0.05);">
+               <div class="api-endpoint-header">
+                 <span class="method get">GET</span>
+                 <span class="endpoint-path">/api/v1/imovel/{id}</span>
+               </div>
+               <div style="display:flex; justify-content: space-between; align-items: center;">
+                 <span class="endpoint-desc">Polígono e status de análise</span>
+                 <span class="api-status-dot st-online" title="Online"></span>
+               </div>
+             </li>
+             <li class="api-endpoint-item" onclick="mostrarEndpoint('municipio', event)">
+               <div class="api-endpoint-header">
+                 <span class="method get">GET</span>
+                 <span class="endpoint-path">/api/v1/municipio/{ibge}</span>
+               </div>
+               <div style="display:flex; justify-content: space-between; align-items: center;">
+                 <span class="endpoint-desc">Listagem de imóveis por município</span>
+                 <span class="api-status-dot st-online" title="Online"></span>
+               </div>
+             </li>
+             <li class="api-endpoint-item" onclick="mostrarEndpoint('territorio', event)">
+               <div class="api-endpoint-header">
+                 <span class="method get">GET</span>
+                 <span class="endpoint-path">/api/v1/territorios</span>
+               </div>
+               <div style="display:flex; justify-content: space-between; align-items: center;">
+                 <span class="endpoint-desc">Polígonos de territórios tradicionais</span>
+                 <span class="api-status-dot st-maint" title="Em Manutenção"></span>
+               </div>
+             </li>
+           </ul>
+
+           <!-- Categoria: Upload -->
+           <div class="api-category">Upload</div>
+           <ul class="api-endpoints">
+             <li class="api-endpoint-item" onclick="mostrarEndpoint('upload_ortofoto', event)">
+               <div class="api-endpoint-header">
+                 <span class="method post">POST</span>
+                 <span class="endpoint-path">/api/v1/ortofoto</span>
+               </div>
+               <div style="display:flex; justify-content: space-between; align-items: center;">
+                 <span class="endpoint-desc">Envio de ortofoto de drone</span>
+                 <span class="api-status-dot st-online" title="Online"></span>
+               </div>
+             </li>
+             <li class="api-endpoint-item" onclick="mostrarEndpoint('upload_poligono', event)">
+               <div class="api-endpoint-header">
+                 <span class="method post">POST</span>
+                 <span class="endpoint-path">/api/v1/poligono</span>
+               </div>
+               <div style="display:flex; justify-content: space-between; align-items: center;">
+                 <span class="endpoint-desc">Submissão de polígono corrigido</span>
+                 <span class="api-status-dot st-offline" title="Offline"></span>
+               </div>
+             </li>
+           </ul>
+
+           <!-- Categoria: Exportação -->
+           <div class="api-category">Exportação</div>
+           <ul class="api-endpoints">
+             <li class="api-endpoint-item" onclick="mostrarEndpoint('exportacao', event)">
+               <div class="api-endpoint-header">
+                 <span class="method get">GET</span>
+                 <span class="endpoint-path">/wms?layer=ortofotos</span>
+               </div>
+               <div style="display:flex; justify-content: space-between; align-items: center;">
+                 <span class="endpoint-desc">Camada WMS para clientes SIG</span>
+                 <span class="api-status-dot st-online" title="Online"></span>
+               </div>
+             </li>
+           </ul>
+        </div>
+
+        <!-- Right Side: Tester & Code -->
+        <div>
+          <!-- Interactive Tester -->
+          <div class="api-tester-box">
+             <h4 style="color: white; margin-bottom: 12px; font-size: 14px;">Testador de Endpoint ao Vivo</h4>
+             <div style="display: flex; gap: 8px;">
+               <input type="text" id="apiTestInput" placeholder="Digite um código CAR (Ex: MG-1234567)" style="flex: 1; padding: 10px; border-radius: 4px; border: 1px solid #334155; background: #0f172a; color: white;">
+               <button onclick="testarAPI()" style="background: var(--azul); color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-weight: bold;">Executar Teste</button>
+             </div>
+          </div>
+          
+          <!-- Code View -->
+          <pre class="code-block" id="api-code-view">
+{
+  "codigo_car": "MG-1234567-ABCDE",
+  "area_ha": 48.3,
+  "status_analise": "em_analise",
+  "conformidade": 0.82,
+  "geometry": { 
+    "type": "Polygon", 
+    "coordinates": [...] 
+  },
+  "camadas": {
+    "reserva_legal": true,
+    "app_pendente": true,
+    "ortofoto_drone": true
+  }
+}</pre>
+        </div>
+      </div>
+      
+      <!-- Complementary Links -->
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-top: 40px;">
+        <button class="btn-acao" style="background: rgba(255,255,255,0.05); color: white; border-color: rgba(255,255,255,0.1);" onclick="window.open('https://github.com')">GitHub do RER[cite: 1]</button>
+        <button class="btn-acao" style="background: rgba(255,255,255,0.05); color: white; border-color: rgba(255,255,255,0.1);" onclick="alert('Consulta Pública')">Consulta Pública[cite: 1]</button>
+        <button class="btn-acao" style="background: rgba(255,255,255,0.05); color: white; border-color: rgba(255,255,255,0.1);" onclick="alert('Base SNIF')">SNIF[cite: 1]</button>
+        <button class="btn-acao" style="background: rgba(255,255,255,0.05); color: white; border-color: rgba(255,255,255,0.1);" onclick="alert('Painel de Dados')">Painel de Dados do CAR[cite: 1]</button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- CHAT DE SUPORTE FLUTUANTE -->
+<button class="chat-flutuante-btn" onclick="alternarChat()">Precisa de Ajuda?</button>
+
+<div class="chat-janela" id="janelaChat">
+  <div class="chat-header">
+    <span>Assistente Virtual SICAR</span>
+    <span class="chat-close" onclick="alternarChat()">X</span>
+  </div>
+  <div class="chat-body" id="corpoChat">
+    <div class="msg-bot">
+      <strong>Agente CAR:</strong> Olá! Sou o assistente da CARtografia Cidadã. Posso te ajudar a entender alguma pendência de APP ou Reserva Legal?
+    </div>
+  </div>
+  <div class="chat-input">
+    <input type="text" id="inputChat" placeholder="Digite sua mensagem...">
+    <button onclick="enviarMensagem()">Enviar</button>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <strong>CARtografia Cidadã</strong> - Mapeamento Participativo com Drones e Comunidades<br>
+  Proposta desenvolvida para o <strong>haCARthon 2026</strong> - SFB / Ministério do Meio Ambiente
+  <div class="footer-links">
+    <a href="#">car.gov.br</a>
+    <a href="#">SICAR</a>
+    <a href="#">API Docs</a>
+    <a href="#">GitHub RER</a>
+  </div>
+</footer>
+
+<!-- SCRIPT JAVASCRIPT GERAL -->
+<script>
+  function mudarPaginaPrincipal(evento, idSecao) {
+    if(evento) evento.preventDefault();
+
+    let secoes = document.getElementsByClassName("secao-pagina");
+    for (let i = 0; i < secoes.length; i++) {
+      secoes[i].classList.remove("active");
+    }
+
+    let links = document.querySelectorAll(".nav-links a");
+    for (let i = 0; i < links.length; i++) {
+      links[i].classList.remove("active");
+    }
+
+    document.getElementById(idSecao).classList.add("active");
+
+    if(evento && evento.currentTarget && evento.currentTarget.classList.contains("nav-links")) {
+        evento.currentTarget.classList.add("active");
+    } else {
+        let linkEquivalente = document.querySelector(`.nav-links a[onclick*="${idSecao}"]`);
+        if(linkEquivalente) linkEquivalente.classList.add("active");
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function abrirAba(evento, nomeAba, containerId) {
+    let container = document.getElementById(containerId);
+    let conteudos = container.getElementsByClassName("tab-content");
+    for (let i = 0; i < conteudos.length; i++) {
+      conteudos[i].style.display = "none";
+      conteudos[i].classList.remove("active");
+    }
+
+    let botoes = container.getElementsByClassName("tab-btn");
+    for (let i = 0; i < botoes.length; i++) {
+      botoes[i].classList.remove("active");
+    }
+
+    document.getElementById(nomeAba).style.display = "block";
+    document.getElementById(nomeAba).classList.add("active");
+    
+    if(evento && evento.currentTarget) {
+        evento.currentTarget.classList.add("active");
+    }
+  }
+
+  function filtrarSistemas(evento, tipo) {
+    let cards = document.querySelectorAll('.card-sistema');
+    cards.forEach(card => {
+      if(tipo === 'todos' || card.getAttribute('data-tipo') === tipo) {
+        card.style.display = 'flex';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+
+    let botoesFiltro = document.querySelectorAll('.btn-filtro');
+    botoesFiltro.forEach(btn => btn.classList.remove('active'));
+    if(evento && evento.currentTarget) {
+      evento.currentTarget.classList.add('active');
+    }
+  }
+
+  function executarSimulacao() {
+    let input = document.getElementById("simular-input").value.trim();
+    if(input === "") {
+        alert("Por favor, preencha o codigo CAR ou CPF.");
+        return;
+    }
+    
+    document.getElementById("simular-form").style.display = "none";
+    document.getElementById("simular-resultado").style.display = "none";
+    document.getElementById("simular-loading").style.display = "block";
+
+    setTimeout(() => {
+        document.getElementById("simular-loading").style.display = "none";
+        document.getElementById("simular-resultado").style.display = "block";
+    }, 1500); 
+  }
+
+  function resetarSimulacao() {
+    document.getElementById("simular-input").value = "";
+    document.getElementById("simular-resultado").style.display = "none";
+    document.getElementById("simular-form").style.display = "block";
+  }
+
+  /* Scripts da API */
+  const apiMocks = {
+    'imovel': `{\n  "codigo_car": "MG-1234567-ABCDE",\n  "area_ha": 48.3,\n  "status_analise": "em_analise",\n  "conformidade": 0.82,\n  "geometry": { \n    "type": "Polygon", \n    "coordinates": [...] \n  },\n  "camadas": {\n    "reserva_legal": true,\n    "app_pendente": true,\n    "ortofoto_drone": true\n  }\n}`,
+    'municipio': `{\n  "ibge": "3106200",\n  "municipio": "Belo Horizonte",\n  "uf": "MG",\n  "total_imoveis": 1420,\n  "imoveis": [\n    {"codigo_car": "MG-...", "status": "ativo"}\n  ]\n}`,
+    'territorio': `{\n  "id": "T-999",\n  "tipo": "quilombola",\n  "nome": "Comunidade Corrego do Meio",\n  "status_validacao": "conforme",\n  "geometry": { \n    "type": "MultiPolygon", \n    "coordinates": [...] \n  }\n}`,
+    'upload_ortofoto': `{\n  "status": "success",\n  "upload_id": "up_88723",\n  "mensagem": "Ortofoto recebida. Metadados validados.",\n  "gsd": 0.05,\n  "data_processamento": "2026-06-27T14:30:00Z"\n}`,
+    'upload_poligono': `{\n  "status": "error",\n  "codigo": 503,\n  "mensagem": "Servico offline temporariamente para manutencao. Tente novamente mais tarde."\n}`,
+    'exportacao': `<Layer name="ortofotos_drone">\n  <Title>Camada WMS de Ortofotos Coletadas por Drones</Title>\n  <SRS>EPSG:4326</SRS>\n  <LatLonBoundingBox minx="-73.98" miny="-33.75" maxx="-34.79" maxy="5.27"/>\n</Layer>`
+  };
+
+  function mostrarEndpoint(tipo, evento) {
+     document.getElementById('api-code-view').innerText = apiMocks[tipo];
+     document.querySelectorAll('.api-endpoint-item').forEach(el => {
+         el.style.borderLeft = '4px solid transparent';
+         el.style.background = 'transparent';
+     });
+     evento.currentTarget.style.borderLeft = '4px solid var(--verde-mid)';
+     evento.currentTarget.style.background = 'rgba(255,255,255,0.05)';
+  }
+
+  function testarAPI() {
+     let val = document.getElementById('apiTestInput').value.trim();
+     let view = document.getElementById('api-code-view');
+     view.innerText = "Carregando resposta da API...";
+     
+     setTimeout(() => {
+        if(!val) val = "MG-0000000";
+        let dateISO = new Date().toISOString();
+        view.innerText = `{\n  "request": "${val}",\n  "status": 200,\n  "data": {\n    "mensagem": "Resposta ao vivo simulada com sucesso",\n    "timestamp": "${dateISO}"\n  }\n}`;
+     }, 800);
+  }
+
+  function autenticarAPI() {
+     let val = document.getElementById('apiKeyInput').value.trim();
+     if(val) {
+         alert("Token autenticado com sucesso! Simulacao de seguranca ativada.");
+     } else {
+         alert("Por favor, insira uma API Key ficticia.");
+     }
+  }
+
+  function alternarTema() {
+    document.body.classList.toggle('dark-theme');
+    let botaoTema = document.querySelector('.btn-tema');
+    if (document.body.classList.contains('dark-theme')) {
+      botaoTema.innerHTML = 'Modo Claro';
+    } else {
+      botaoTema.innerHTML = 'Modo Escuro';
+    }
+  }
+
+  function alternarChat() {
+    let chat = document.getElementById("janelaChat");
+    if (chat.style.display === "flex") {
+      chat.style.display = "none";
+    } else {
+      chat.style.display = "flex";
+    }
+  }
+
+  function enviarMensagem() {
+    let input = document.getElementById("inputChat");
+    let mensagem = input.value.trim();
+    if (mensagem !== "") {
+      let corpoChat = document.getElementById("corpoChat");
+      corpoChat.innerHTML += `<div class="msg-bot" style="background: var(--verde-claro); border-color: var(--verde-mid);"><strong>Voce:</strong> ${mensagem}</div>`;
+      input.value = "";
+      setTimeout(() => {
+        corpoChat.innerHTML += `<div class="msg-bot"><strong>Agente CAR:</strong> Entendi. Um de nossos tecnicos ja foi notificado e pode te orientar melhor sobre esse processo de regularizacao.</div>`;
+        corpoChat.scrollTop = corpoChat.scrollHeight;
+      }, 1000);
+    }
+  }
+
+  document.getElementById("inputChat").addEventListener("keypress", function(event) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      enviarMensagem();
+    }
+  });
+</script>
+
+</body>
+</html>
